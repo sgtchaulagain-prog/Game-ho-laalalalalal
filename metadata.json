@@ -1,0 +1,6 @@
+{
+  "name": "Metro Dash",
+  "description": "High-speed 3-lane subway endless runner where you dodge oncoming trains, leap over barriers, slide under overhead hazards, and collect coins and power-ups.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
