@@ -3,38 +3,38 @@ package com.example.ui.theme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 
 private val MetroDashColorScheme =
-  darkColorScheme(
-    primary = ElectricCyan,
-    onPrimary = MidnightMetro,
-    primaryContainer = RailElevatedSurface,
-    onPrimaryContainer = CyanGlow,
-    secondary = GraffitiGold,
-    onSecondary = MidnightMetro,
-    secondaryContainer = RailCardSurface,
-    onSecondaryContainer = GraffitiGold,
-    tertiary = SignalMagenta,
-    onTertiary = TextPrimary,
-    background = MidnightMetro,
-    onBackground = TextPrimary,
-    surface = DeepSlateSurface,
-    onSurface = TextPrimary,
-    surfaceVariant = RailCardSurface,
-    onSurfaceVariant = TextSecondary,
-    error = DangerCrimson,
-    onError = TextPrimary,
-    outline = TrackSteel,
+  lightColorScheme(
+    primary = SkyButtonBlue,
+    onPrimary = SoftWhite,
+    primaryContainer = CobaltPanel,
+    onPrimaryContainer = SoftWhite,
+    secondary = SunnyOrange,
+    onSecondary = SoftWhite,
+    secondaryContainer = CreamCard,
+    onSecondaryContainer = InkTextDark,
+    tertiary = BubblePink,
+    onTertiary = SoftWhite,
+    background = SkyTopBlue,
+    onBackground = SoftWhite,
+    surface = CreamCard,
+    onSurface = InkTextDark,
+    surfaceVariant = CreamWarm,
+    onSurfaceVariant = InkTextMuted,
+    error = HazardRed,
+    onError = SoftWhite,
+    outline = InkOutline,
   )
 
 val MetroDashShapes =
   Shapes(
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(24.dp),
+    small = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(26.dp),
     extraLarge = RoundedCornerShape(32.dp),
   )
 

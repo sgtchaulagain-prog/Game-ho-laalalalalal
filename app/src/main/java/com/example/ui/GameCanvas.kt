@@ -29,7 +29,6 @@ import com.example.ui.theme.GraffitiGold
 import com.example.ui.theme.MidnightMetro
 import com.example.ui.theme.SignalMagenta
 import com.example.ui.theme.TrackSteel
-import com.example.ui.theme.VioletNeon
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -151,15 +150,15 @@ private fun DrawScope.drawAtmosphere(
 ) {
   val skyTop =
     when (zoneIndex) {
-      0 -> Color(0xFF0A1026)
-      1 -> Color(0xFF140B24)
-      else -> Color(0xFF071A24)
+      0 -> Color(0xFF1A96FF)
+      1 -> Color(0xFFFF7A45)
+      else -> Color(0xFF2843A6)
     }
   val skyHorizon =
     when (zoneIndex) {
-      0 -> Color(0xFF281D4E)
-      1 -> Color(0xFF3A1042)
-      else -> Color(0xFF103754)
+      0 -> Color(0xFF8BE8FF)
+      1 -> Color(0xFFFFD166)
+      else -> Color(0xFF56CFE1)
     }
 
   drawRect(
@@ -167,51 +166,66 @@ private fun DrawScope.drawAtmosphere(
     size = Size(w, horizonY + 40f),
   )
 
-  // Glowing horizon band
-  val glowColor =
-    when (zoneIndex) {
-      0 -> ElectricCyan
-      1 -> SignalMagenta
-      else -> BoostMint
-    }
-  drawRect(
-    brush =
-      Brush.verticalGradient(
-        listOf(glowColor.copy(alpha = 0.25f), Color.Transparent),
-        startY = horizonY - 24f,
-        endY = horizonY + 60f,
-      ),
-    topLeft = Offset(0f, horizonY - 24f),
-    size = Size(w, 84f),
-  )
+  // Soft fluffy cartoon clouds
+  for (c in 0..3) {
+    val cx = ((c * w * 0.30f + distance * 0.6f) % (w + 140f)) - 70f
+    val cy = h * (0.08f + (c % 2) * 0.055f)
+    drawCircle(Color.White.copy(alpha = 0.85f), radius = 24f, center = Offset(cx, cy))
+    drawCircle(Color.White.copy(alpha = 0.85f), radius = 18f, center = Offset(cx - 20f, cy + 5f))
+    drawCircle(Color.White.copy(alpha = 0.85f), radius = 17f, center = Offset(cx + 20f, cy + 6f))
+  }
 
-  // Skyline silhouette towers at horizon
-  val towerHeights = listOf(0.11f, 0.16f, 0.09f, 0.19f, 0.14f, 0.17f, 0.12f, 0.15f, 0.10f)
-  val towerWidth = w / towerHeights.size
-  for (i in towerHeights.indices) {
-    val th = h * towerHeights[i]
-    val tx = i * towerWidth
-    drawRect(
-      color = Color(0xFF0E152B).copy(alpha = 0.85f),
-      topLeft = Offset(tx + 3f, horizonY - th),
-      size = Size(towerWidth - 6f, th + 12f),
+  // Cheerful colorful city buildings along horizon
+  val buildingColors =
+    listOf(
+      Color(0xFFFF7A59),
+      Color(0xFF42A5F5),
+      Color(0xFFFFCA28),
+      Color(0xFFAB47BC),
+      Color(0xFF26C6DA),
+      Color(0xFF66BB6A),
+      Color(0xFFFF6B8B),
+      Color(0xFF5C6BC0),
     )
-    // Neon window stripe
+  val towerWidth = w / buildingColors.size
+  for (i in buildingColors.indices) {
+    val th = h * (0.08f + (i % 3) * 0.035f)
+    val tx = i * towerWidth
+    drawRoundRect(
+      color = buildingColors[i],
+      topLeft = Offset(tx + 3f, horizonY - th),
+      size = Size(towerWidth - 6f, th + 14f),
+      cornerRadius = CornerRadius(8f, 8f),
+    )
+    drawRoundRect(
+      color = Color(0xFF141B38),
+      topLeft = Offset(tx + 3f, horizonY - th),
+      size = Size(towerWidth - 6f, th + 14f),
+      cornerRadius = CornerRadius(8f, 8f),
+      style = Stroke(width = 3f),
+    )
     drawRect(
-      color = glowColor.copy(alpha = 0.25f + 0.12f * sin(distance * 0.05f + i)),
-      topLeft = Offset(tx + towerWidth * 0.35f, horizonY - th + 10f),
-      size = Size(3f, th * 0.6f),
+      color = Color(0xFFFFF3B0).copy(alpha = 0.8f),
+      topLeft = Offset(tx + towerWidth * 0.28f, horizonY - th + 10f),
+      size = Size(towerWidth * 0.44f, th * 0.22f),
     )
   }
 
-  // Ground embankment gradient below horizon
+  // Sunny green grassy ground embankment below horizon
+  val grassTop =
+    when (zoneIndex) {
+      0 -> Color(0xFF5AD64D)
+      1 -> Color(0xFF4BB85B)
+      else -> Color(0xFF2E7D6B)
+    }
+  val grassBot =
+    when (zoneIndex) {
+      0 -> Color(0xFF2E9E3C)
+      1 -> Color(0xFF2A7D43)
+      else -> Color(0xFF1A4F48)
+    }
   drawRect(
-    brush =
-      Brush.verticalGradient(
-        listOf(Color(0xFF11172B), MidnightMetro),
-        startY = horizonY,
-        endY = h,
-      ),
+    brush = Brush.verticalGradient(listOf(grassTop, grassBot), startY = horizonY, endY = h),
     topLeft = Offset(0f, horizonY),
     size = Size(w, h - horizonY),
   )
@@ -225,7 +239,7 @@ private inline fun DrawScope.drawTrackAndEnvironment(
   distance: Float,
   project: (Float, Float, Float) -> ProjectedPoint,
 ) {
-  // Asphalt / ballast bed trapezoid
+  // Warm gravel track bed trapezoid
   val topLeft = project(-1.75f, 0f, GameEngine.HORIZON_Z)
   val topRight = project(1.75f, 0f, GameEngine.HORIZON_Z)
   val botLeft = project(-1.75f, 0f, -2.5f)
@@ -243,13 +257,13 @@ private inline fun DrawScope.drawTrackAndEnvironment(
     path = bedPath,
     brush =
       Brush.verticalGradient(
-        listOf(Color(0xFF161D36), Color(0xFF1D2747)),
+        listOf(Color(0xFF6B738A), Color(0xFF8C94AA)),
         startY = horizonY,
         endY = h,
       ),
   )
 
-  // Scrolling sleepers / ties across all 3 lanes
+  // Scrolling wooden sleepers / ties across all 3 lanes
   val tieSpacing = 4.0f
   val scrollOffset = (distance / 0.48f) % tieSpacing
   var z = GameEngine.HORIZON_Z - (GameEngine.HORIZON_Z % tieSpacing) - scrollOffset
@@ -257,9 +271,9 @@ private inline fun DrawScope.drawTrackAndEnvironment(
     if (z >= 0f) {
       val l = project(-1.45f, 0f, z)
       val r = project(1.45f, 0f, z)
-      val strokeW = (5.5f * l.scale).coerceAtLeast(1f)
+      val strokeW = (6.5f * l.scale).coerceAtLeast(1.2f)
       drawLine(
-        color = TrackSteel.copy(alpha = 0.72f),
+        color = Color(0xFF6E4726),
         start = Offset(l.x, l.y),
         end = Offset(r.x, r.y),
         strokeWidth = strokeW,
@@ -268,84 +282,72 @@ private inline fun DrawScope.drawTrackAndEnvironment(
     z -= tieSpacing
   }
 
-  // 3-lane steel rails & neon lane dividers
+  // 3-lane steel rails & crisp curbs
   val laneCenters = listOf(-1f, 0f, 1f)
   for (lane in laneCenters) {
     for (railOffset in listOf(-0.27f, 0.27f)) {
       val far = project(lane + railOffset, 0f, GameEngine.HORIZON_Z)
       val near = project(lane + railOffset, 0f, -2.5f)
       drawLine(
-        color = Color(0xFF8AA4D6).copy(alpha = 0.75f),
+        color = Color(0xFFEBF2FA),
         start = Offset(far.x, far.y),
         end = Offset(near.x, near.y),
-        strokeWidth = 3.2f,
+        strokeWidth = 3.6f,
       )
     }
   }
 
   val curbColor =
     when (zoneIndex) {
-      0 -> ElectricCyan
-      1 -> SignalMagenta
-      else -> BoostMint
+      0 -> Color(0xFFFFD426)
+      1 -> Color(0xFFFF8B1F)
+      else -> Color(0xFF2CB5FF)
     }
   for (divider in listOf(-1.58f, -0.5f, 0.5f, 1.58f)) {
     val far = project(divider, 0f, GameEngine.HORIZON_Z)
     val near = project(divider, 0f, -2.5f)
     val isOuter = abs(divider) > 1f
     drawLine(
-      color = if (isOuter) curbColor.copy(alpha = 0.85f) else Color.White.copy(alpha = 0.18f),
+      color = if (isOuter) curbColor else Color.White.copy(alpha = 0.28f),
       start = Offset(far.x, far.y),
       end = Offset(near.x, near.y),
-      strokeWidth = if (isOuter) 4.5f else 2f,
+      strokeWidth = if (isOuter) 5.5f else 2f,
     )
   }
 
-  // Passing neon pillars / overhead tunnel arches
+  // Passing colorful station lamp posts along sides
   val archSpacing = 22f
   val archOffset = (distance / 0.48f) % archSpacing
   var az = GameEngine.HORIZON_Z - (GameEngine.HORIZON_Z % archSpacing) - archOffset
   while (az > 0.5f) {
     val leftBase = project(-1.78f, 0f, az)
-    val leftTop = project(-1.78f, 3.2f, az)
+    val leftTop = project(-1.78f, 3.0f, az)
     val rightBase = project(1.78f, 0f, az)
-    val rightTop = project(1.78f, 3.2f, az)
+    val rightTop = project(1.78f, 3.0f, az)
     val pillarWidth = (8f * leftBase.scale).coerceAtLeast(1.5f)
 
     drawLine(
-      color = Color(0xFF28355E),
+      color = Color(0xFF141B38),
       start = Offset(leftBase.x, leftBase.y),
       end = Offset(leftTop.x, leftTop.y),
       strokeWidth = pillarWidth,
     )
     drawLine(
-      color = Color(0xFF28355E),
+      color = Color(0xFF141B38),
       start = Offset(rightBase.x, rightBase.y),
       end = Offset(rightTop.x, rightTop.y),
       strokeWidth = pillarWidth,
     )
-    // Neon light strip on pillar
     drawCircle(
-      color = curbColor.copy(alpha = 0.85f),
-      radius = (4.5f * leftBase.scale).coerceAtLeast(1.2f),
+      color = curbColor,
+      radius = (5.5f * leftBase.scale).coerceAtLeast(1.5f),
       center = Offset(leftTop.x, leftTop.y),
     )
     drawCircle(
-      color = curbColor.copy(alpha = 0.85f),
-      radius = (4.5f * rightBase.scale).coerceAtLeast(1.2f),
+      color = curbColor,
+      radius = (5.5f * rightBase.scale).coerceAtLeast(1.5f),
       center = Offset(rightTop.x, rightTop.y),
     )
-
-    if (zoneIndex == 1) {
-      // Overhead tunnel rib
-      drawLine(
-        color = SignalMagenta.copy(alpha = 0.45f),
-        start = Offset(leftTop.x, leftTop.y),
-        end = Offset(rightTop.x, rightTop.y),
-        strokeWidth = pillarWidth * 0.8f,
-      )
-    }
-
     az -= archSpacing
   }
 }

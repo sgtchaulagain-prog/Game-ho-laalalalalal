@@ -1,8 +1,10 @@
 package com.example.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,20 +25,19 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DirectionsRun
 import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -46,12 +47,21 @@ import com.example.data.local.MissionProgressEntity
 import com.example.data.local.PlayerProfileEntity
 import com.example.data.local.RunRecordEntity
 import com.example.game.GameCatalog
-import com.example.ui.theme.BoostMint
-import com.example.ui.theme.ElectricCyan
-import com.example.ui.theme.GraffitiGold
-import com.example.ui.theme.MidnightMetro
-import com.example.ui.theme.RailCardSurface
-import com.example.ui.theme.SignalMagenta
+import com.example.ui.theme.CobaltPanel
+import com.example.ui.theme.CoinGold
+import com.example.ui.theme.CoinGoldShadow
+import com.example.ui.theme.CreamCard
+import com.example.ui.theme.CreamWarm
+import com.example.ui.theme.InkOutline
+import com.example.ui.theme.InkTextDark
+import com.example.ui.theme.InkTextMuted
+import com.example.ui.theme.PlayLime
+import com.example.ui.theme.PlayLimeShadow
+import com.example.ui.theme.SkyButtonBlue
+import com.example.ui.theme.SkyButtonShadow
+import com.example.ui.theme.SkyHorizonCyan
+import com.example.ui.theme.SkyTopBlue
+import com.example.ui.theme.SunnyOrangeShadow
 
 @Composable
 fun RecordsScreen(
@@ -63,214 +73,214 @@ fun RecordsScreen(
   BackHandler(onBack = onBack)
 
   Scaffold(
-    containerColor = MidnightMetro,
+    containerColor = Color.Transparent,
     contentWindowInsets = WindowInsets.safeDrawing,
   ) { innerPadding ->
-    Column(
+    Box(
       modifier =
         Modifier.fillMaxSize()
-          .padding(innerPadding)
-          .padding(horizontal = 16.dp, vertical = 12.dp)
-          .widthIn(max = 600.dp),
-      verticalArrangement = Arrangement.spacedBy(12.dp),
+          .background(Brush.verticalGradient(listOf(SkyTopBlue, SkyHorizonCyan, CobaltPanel)))
     ) {
-      Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        IconButton(
-          onClick = onBack,
-          modifier = Modifier.minimumInteractiveComponentSize().testTag("records_back_button"),
-        ) {
-          Icon(
-            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-            contentDescription = stringResource(R.string.cd_back),
-            tint = Color.White,
-          )
-        }
-        Spacer(modifier = Modifier.width(6.dp))
-        Text(
-          text = "MISSIONS & RECORDS",
-          style = MaterialTheme.typography.headlineLarge,
-          color = Color.White,
-        )
-      }
-
-      LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+      Column(
+        modifier =
+          Modifier.fillMaxSize()
+            .padding(innerPadding)
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .widthIn(max = 600.dp)
+            .align(Alignment.Center),
         verticalArrangement = Arrangement.spacedBy(12.dp),
       ) {
-        // Career Stats Summary
-        item {
-          Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = RailCardSurface),
-            border = BorderStroke(1.dp, ElectricCyan.copy(alpha = 0.45f)),
-          ) {
-            Column(
-              modifier = Modifier.padding(16.dp),
-              verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-              Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-              ) {
-                Icon(
-                  imageVector = Icons.Default.EmojiEvents,
-                  contentDescription = null,
-                  tint = GraffitiGold,
-                )
-                Text(
-                  text = "CAREER STATS",
-                  style = MaterialTheme.typography.titleMedium,
-                  color = GraffitiGold,
-                )
-              }
-              Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-              ) {
-                CareerStatBox("BEST SCORE", "${profile.highScore}", ElectricCyan)
-                CareerStatBox("TOTAL METERS", "${profile.totalDistanceMeters}m", Color.White)
-                CareerStatBox("DODGED", "${profile.totalDangersDodged}", BoostMint)
-                CareerStatBox("MULTIPLIER", "x${profile.scoreMultiplier}", GraffitiGold)
-              }
-            }
-          }
-        }
-
-        // Missions Section
-        item {
-          Text(
-            text = "MULTIPLIER MISSIONS (+1x PER MISSION)",
-            style = MaterialTheme.typography.labelLarge,
-            color = ElectricCyan,
-          )
-        }
-
-        items(GameCatalog.missions, key = { it.id }) { template ->
-          val prog = missions.firstOrNull { it.missionId == template.id }
-          val current = prog?.currentProgress ?: 0
-          val done = prog?.completed == true
-          Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = RailCardSurface),
-            border =
-              BorderStroke(
-                1.dp,
-                if (done) BoostMint.copy(alpha = 0.6f) else SignalMagenta.copy(alpha = 0.35f),
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          IconButton(
+            onClick = onBack,
+            modifier =
+              Modifier.minimumInteractiveComponentSize()
+                .border(2.5.dp, InkOutline, CircleShape)
+                .clip(CircleShape)
+                .testTag("records_back_button"),
+            colors =
+              IconButtonDefaults.iconButtonColors(
+                containerColor = CreamCard,
+                contentColor = InkTextDark,
               ),
           ) {
-            Column(
-              modifier = Modifier.padding(14.dp),
-              verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-              Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-              ) {
-                Text(
-                  text = template.title,
-                  style = MaterialTheme.typography.titleMedium,
-                  color = Color.White,
-                  modifier = Modifier.weight(1f),
-                )
-                if (done) {
-                  Icon(
-                    imageVector = Icons.Default.CheckCircle,
-                    contentDescription = "Completed",
-                    tint = BoostMint,
-                    modifier = Modifier.size(20.dp),
-                  )
-                } else {
-                  Text(
-                    text = "+${template.coinReward} coins",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = GraffitiGold,
-                  )
-                }
-              }
-              LinearProgressIndicator(
-                progress = { (current.toFloat() / template.targetValue.toFloat()).coerceIn(0f, 1f) },
-                modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
-                color = if (done) BoostMint else ElectricCyan,
-                trackColor = MidnightMetro,
-              )
-              Text(
-                text = "$current / ${template.targetValue}",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-              )
-            }
+            Icon(
+              imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+              contentDescription = stringResource(R.string.cd_back),
+            )
           }
-        }
-
-        // Recent Runs Section
-        item {
-          Spacer(modifier = Modifier.height(4.dp))
+          Spacer(modifier = Modifier.width(10.dp))
           Text(
-            text = "RECENT RUNS",
-            style = MaterialTheme.typography.labelLarge,
-            color = SignalMagenta,
+            text = "GOALS & TROPHIES",
+            style = MaterialTheme.typography.displayMedium,
+            color = Color.White,
           )
         }
 
-        if (recentRuns.isEmpty()) {
+        LazyColumn(
+          modifier = Modifier.fillMaxSize(),
+          verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+          // Trophy Stats Card
           item {
-            Surface(
-              modifier = Modifier.fillMaxWidth(),
-              color = RailCardSurface,
-              shape = MaterialTheme.shapes.medium,
-            ) {
+            CartoonPanel(modifier = Modifier.fillMaxWidth()) {
               Column(
-                modifier = Modifier.padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+              ) {
+                Row(
+                  verticalAlignment = Alignment.CenterVertically,
+                  horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                  Icon(
+                    imageVector = Icons.Default.EmojiEvents,
+                    contentDescription = null,
+                    tint = CoinGoldShadow,
+                  )
+                  Text(
+                    text = "TROPHY CABINET",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = InkTextDark,
+                  )
+                }
+                Row(
+                  modifier = Modifier.fillMaxWidth(),
+                  horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                  CareerStatBox("BEST SCORE", "${profile.highScore}", SkyButtonShadow)
+                  CareerStatBox("METERS", "${profile.totalDistanceMeters}m", InkTextDark)
+                  CareerStatBox("DODGED", "${profile.totalDangersDodged}", PlayLimeShadow)
+                  CareerStatBox("STAR MULT", "x${profile.scoreMultiplier}", SunnyOrangeShadow)
+                }
+              }
+            }
+          }
+
+          item {
+            StickerBadge(
+              text = "GOALS (+1x SCORE PER GOAL!)",
+              backgroundColor = CoinGold,
+              textColor = InkTextDark,
+              tiltDegrees = -1f,
+            )
+          }
+
+          items(GameCatalog.missions, key = { it.id }) { template ->
+            val prog = missions.firstOrNull { it.missionId == template.id }
+            val current = prog?.currentProgress ?: 0
+            val done = prog?.completed == true
+            CartoonPanel(modifier = Modifier.fillMaxWidth()) {
+              Column(
+                modifier = Modifier.padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
               ) {
-                Icon(
-                  imageVector = Icons.Default.DirectionsRun,
-                  contentDescription = null,
-                  tint = ElectricCyan,
-                  modifier = Modifier.size(32.dp),
+                Row(
+                  modifier = Modifier.fillMaxWidth(),
+                  horizontalArrangement = Arrangement.SpaceBetween,
+                  verticalAlignment = Alignment.CenterVertically,
+                ) {
+                  Text(
+                    text = template.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = InkTextDark,
+                    modifier = Modifier.weight(1f),
+                  )
+                  if (done) {
+                    Icon(
+                      imageVector = Icons.Default.CheckCircle,
+                      contentDescription = "Completed",
+                      tint = PlayLimeShadow,
+                      modifier = Modifier.size(22.dp),
+                    )
+                  } else {
+                    Text(
+                      text = "+${template.coinReward} coins",
+                      style = MaterialTheme.typography.labelLarge,
+                      color = SunnyOrangeShadow,
+                    )
+                  }
+                }
+                LinearProgressIndicator(
+                  progress = { (current.toFloat() / template.targetValue.toFloat()).coerceIn(0f, 1f) },
+                  modifier =
+                    Modifier.fillMaxWidth()
+                      .height(8.dp)
+                      .clip(CircleShape)
+                      .border(1.5.dp, InkOutline, CircleShape),
+                  color = if (done) PlayLime else SkyButtonBlue,
+                  trackColor = CreamWarm,
                 )
                 Text(
-                  text = "No runs recorded yet. Hit TAP TO RUN to set your first record!",
-                  style = MaterialTheme.typography.bodyMedium,
-                  color = MaterialTheme.colorScheme.onSurfaceVariant,
+                  text = "$current / ${template.targetValue}",
+                  style = MaterialTheme.typography.labelMedium,
+                  color = InkTextMuted,
                 )
               }
             }
           }
-        } else {
-          items(recentRuns, key = { it.id }) { run ->
-            val runner = GameCatalog.findRunner(run.runnerId)
-            Card(
-              modifier = Modifier.fillMaxWidth(),
-              colors = CardDefaults.cardColors(containerColor = RailCardSurface),
-            ) {
-              Row(
-                modifier = Modifier.fillMaxWidth().padding(14.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-              ) {
-                Column(modifier = Modifier.weight(1f)) {
-                  Text(
-                    text = "${run.score} pts • ${runner.name}",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = Color.White,
+
+          item {
+            Spacer(modifier = Modifier.height(4.dp))
+            StickerBadge(
+              text = "RECENT RUNS",
+              backgroundColor = CreamCard,
+              textColor = InkTextDark,
+              tiltDegrees = 1f,
+            )
+          }
+
+          if (recentRuns.isEmpty()) {
+            item {
+              CartoonPanel(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                  modifier = Modifier.padding(24.dp),
+                  horizontalAlignment = Alignment.CenterHorizontally,
+                  verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                  Icon(
+                    imageVector = Icons.Default.DirectionsRun,
+                    contentDescription = null,
+                    tint = SkyButtonShadow,
+                    modifier = Modifier.size(34.dp),
                   )
                   Text(
-                    text = "${run.distanceMeters}m • ${run.dangersDodged} dodged • ${run.crashReason}",
+                    text = "No runs yet! Tap PLAY to dash down the tracks!",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = InkTextMuted,
                   )
                 }
-                Text(
-                  text = "+${run.coinsCollected}",
-                  style = MaterialTheme.typography.labelLarge,
-                  color = GraffitiGold,
-                )
+              }
+            }
+          } else {
+            items(recentRuns, key = { it.id }) { run ->
+              val runner = GameCatalog.findRunner(run.runnerId)
+              CartoonPanel(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                  modifier = Modifier.fillMaxWidth().padding(14.dp),
+                  horizontalArrangement = Arrangement.SpaceBetween,
+                  verticalAlignment = Alignment.CenterVertically,
+                ) {
+                  Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                      text = "${run.score} pts • ${runner.name}",
+                      style = MaterialTheme.typography.titleMedium,
+                      color = InkTextDark,
+                    )
+                    Text(
+                      text = "${run.distanceMeters}m • ${run.dangersDodged} dodged • ${run.crashReason}",
+                      style = MaterialTheme.typography.bodyMedium,
+                      color = InkTextMuted,
+                    )
+                  }
+                  Text(
+                    text = "+${run.coinsCollected}",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = CoinGoldShadow,
+                  )
+                }
               }
             }
           }
@@ -286,7 +296,7 @@ private fun CareerStatBox(label: String, value: String, color: Color) {
     Text(
       text = label,
       style = MaterialTheme.typography.labelMedium,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      color = InkTextMuted,
     )
     Text(text = value, style = MaterialTheme.typography.titleLarge, color = color)
   }
