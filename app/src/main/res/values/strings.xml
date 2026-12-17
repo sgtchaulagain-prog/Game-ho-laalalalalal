@@ -22,4 +22,5 @@
     <string name="cd_back">Go back</string>
     <string name="cd_sound_toggle">Toggle sound effects</string>
     <string name="cd_haptics_toggle">Toggle vibration</string>
+    <string name="game_watermark">Saugat</string>
 </resources>

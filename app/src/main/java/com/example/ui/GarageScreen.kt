@@ -111,7 +111,7 @@ fun GarageScreen(
         modifier =
           Modifier.fillMaxSize()
             .padding(innerPadding)
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .padding(start = 16.dp, end = 16.dp, top = 28.dp, bottom = 12.dp)
             .widthIn(max = 600.dp)
             .align(Alignment.Center),
         verticalArrangement = Arrangement.spacedBy(12.dp),

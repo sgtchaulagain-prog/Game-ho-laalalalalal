@@ -97,7 +97,7 @@ fun HomeScreen(
       modifier =
         Modifier.fillMaxSize()
           .windowInsetsPadding(WindowInsets.safeDrawing)
-          .padding(horizontal = 18.dp, vertical = 14.dp)
+          .padding(start = 18.dp, end = 18.dp, top = 28.dp, bottom = 14.dp)
           .widthIn(max = 560.dp)
           .align(Alignment.Center),
       verticalArrangement = Arrangement.SpaceBetween,
